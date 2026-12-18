@@ -10,30 +10,39 @@ SplitRectsDirection :: enum {
     VERTICAL;
 };
 
-split_rects_to_slice :: (rect: Rect, rects: []Rect, direction: SplitRectsDirection) {
-    if direction == {
+SplitRectsOptions :: struct {
+    direction: SplitRectsDirection = .HORIZONTAL;
+    spacing: float = 0;
+};
+
+split_rects_to_slice :: (rect: Rect, rects: []Rect, opts: SplitRectsOptions) {
+    if rects.count == 0 return;
+
+    total_spacing := opts.spacing * (rects.count - 1);
+
+    if opts.direction == {
     case .HORIZONTAL;
-        width := rect.w / rects.count;
+        width := (rect.w - total_spacing) / rects.count;
         x := rect.x;
 
         for *rects {
             it.* = get_rect(x, rect.y, width, rect.h);
-            x += width;
+            x += width + opts.spacing;
         }
     case .VERTICAL;
-        height := rect.h / rects.count;
+        height := (rect.h - total_spacing) / rects.count;
         y := rect.y;
 
         for *rects {
             it.* = get_rect(rect.x, y, rect.w, height);
-            y += height;
+            y += height + opts.spacing;
         }
     }
 }
 
-split_rects :: (rect: Rect, count: s32, direction: SplitRectsDirection) -> []Rect #expand {
+split_rects :: (rect: Rect, count: s32, opts: SplitRectsOptions) -> []Rect #expand {
     rects: [count]Rect;
-    split_rects_to_slice(rect, rects, direction);
+    split_rects_to_slice(rect, rects, opts);
     return rects;
 }
 
@@ -44,6 +53,7 @@ main :: () {
     ui_init();
 
     quit := false;
+
     while !quit {
         Input.update_window_events();
 
@@ -65,14 +75,22 @@ main :: () {
 
         r := get_rect(0, 0, xx width, xx height);
 
-        rows := split_rects(r, 4, .VERTICAL);
+        spacing   :: 1;
+        row_count :: 10;
+        col_count :: 10;
+
+        rows := split_rects(r, row_count, {direction = .VERTICAL, spacing = spacing});
 
         i := 0;
+
+        theme : Label_Theme = {
+
+        };
+
         for row: rows {
-            cols := split_rects(row, 4, .HORIZONTAL);
+            cols := split_rects(row, col_count, {direction = .HORIZONTAL, spacing = spacing});
             for col: cols {
-                if button(col, tprint("%", i), identifier = i) {
-                }
+                label(col, tprint("%", i), *theme);
 
                 i += 1;
             }
