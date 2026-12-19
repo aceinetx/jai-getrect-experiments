@@ -83,14 +83,10 @@ main :: () {
 
         i := 0;
 
-        theme : Label_Theme = {
-
-        };
-
         for row: rows {
             cols := split_rects(row, col_count, {direction = .HORIZONTAL, spacing = spacing});
             for col: cols {
-                label(col, tprint("%", i), *theme);
+                button(col, tprint("%", i), identifier = i);
 
                 i += 1;
             }
